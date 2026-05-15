@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import api from "../api"
 import Note from "../components/Note"
 import "../styles/Home.css"
+import Logout from "../components/Logout"
 
 
 interface NoteType {
@@ -10,16 +11,33 @@ interface NoteType {
     content: string;
 }
 
+interface User {
+    username: string;
+}
+
 function Home(){
     const [notes, setNotes] = useState<NoteType[]>([]);
     const [content, setContent] = useState("");
     const [title, setTitle] = useState("");
+    const [user, setUser] = useState<User | null>(null);
+
 
     useEffect(() => {
         getNotes();
+        getUsername();
     }, []);
     
     
+    const getUsername = async() => {
+        try {
+        const res = await api.get("/api/user/");
+        setUser(res.data);
+        console.log(res.data);
+        } catch (err) {
+        console.error("Failed to load user:", err);
+        }
+    };
+
     const getNotes = () => {
         api
             .get("/api/notes/")
@@ -63,7 +81,9 @@ function Home(){
                 <Note note={note} onDelete={deleteNote} key={note.id}/>
             ))}
         </div>
-        <h2>Creat a Note</h2>
+        <h2>
+            Create a Note for {user ? user.username : "User"}
+        </h2>
         <form onSubmit={createNote}>
             <label htmlFor="title">Title:</label>
             <br/>
@@ -87,6 +107,9 @@ function Home(){
             <br/>
             <input type="submit" value="Submit"></input>
         </form>
+        <div>
+            <Logout method="logout"/>
+        </div>
     </div>
     );
 }
